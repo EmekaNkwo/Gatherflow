@@ -23,6 +23,11 @@ import { getAuth } from "./auth";
  */
 const CONNECTION = process.env.TEST_DATABASE_URL;
 const NOW = new Date("2026-10-12T09:00:00.000Z");
+/**
+ * A due date the server accepts whenever the suite runs. Rescheduling refuses
+ * days before today by the real clock, so a fixed calendar date expires.
+ */
+const FUTURE_DUE_DATE = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const seed = () => createSeedSnapshot(NOW);
 
 let db: Database;
@@ -117,11 +122,11 @@ describe.skipIf(!CONNECTION)("server-side authorisation", () => {
       const mine = open.find((task) => task.assigneeId === me);
       expect(theirs && mine).toBeTruthy();
 
-      const refused = await send(session, "task.reschedule", { taskId: theirs!.id, dueDate: "2026-12-01" });
+      const refused = await send(session, "task.reschedule", { taskId: theirs!.id, dueDate: FUTURE_DUE_DATE });
       expect(refused.ok).toBe(false);
       if (!refused.ok) expect(refused.code).toBe(FORBIDDEN);
 
-      const allowed = await send(session, "task.reschedule", { taskId: mine!.id, dueDate: "2026-12-01" });
+      const allowed = await send(session, "task.reschedule", { taskId: mine!.id, dueDate: FUTURE_DUE_DATE });
       expect(allowed.ok).toBe(true);
     });
 
@@ -146,7 +151,7 @@ describe.skipIf(!CONNECTION)("server-side authorisation", () => {
       const anyOpen = snapshot.tasks.find(
         (task) => task.assigneeId !== session.teamMemberId && task.status === "pending",
       );
-      const outcome = await send(session, "task.reschedule", { taskId: anyOpen!.id, dueDate: "2026-12-01" });
+      const outcome = await send(session, "task.reschedule", { taskId: anyOpen!.id, dueDate: FUTURE_DUE_DATE });
       expect(outcome.ok).toBe(true);
     });
   });
