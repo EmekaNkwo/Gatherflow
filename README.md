@@ -1,5 +1,7 @@
 # GatherFlow
 
+[![CI](https://github.com/EmekaNkwo/Gatherflow/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/EmekaNkwo/Gatherflow/actions/workflows/ci.yml)
+
 Church membership, first-time visitor follow-up and engagement — as an operations system
 rather than a set of dashboard screens.
 
